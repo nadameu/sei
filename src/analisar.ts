@@ -1,3 +1,4 @@
+import { analisarNumeroFormatado } from './analisarNumeroFormatado';
 import { CoresMarcadores } from './CoresMarcadores';
 import { Err, isErr, traverseErr } from './Err';
 import * as M from './hasLength';
@@ -5,7 +6,6 @@ import { Marcador } from './Marcador';
 import { Pagina } from './Pagina';
 import { Processo } from './Processo';
 import { Tabela } from './Tabela';
-
 
 export function analisarPagina(): Pagina | Err {
   const eltTabelas = document.querySelectorAll<HTMLTableElement>('table.tabelaControle');
@@ -48,14 +48,15 @@ function analisarTabela(tabela: HTMLTableElement): Tabela | Err {
   const processos = traverseErr(linhasProcessos, analisarLinha);
   if (isErr(processos)) return processos;
 
-  return ({ tabela, tbody, cabecalho, cabecalhoCells, processos });
+  return { tabela, tbody, cabecalho, cabecalhoCells, processos };
 }
 
-function analisarTooltipLinkComMouseover(link: HTMLAnchorElement): {
-  titulo: string;
-  texto?: string;
-} |
-  Err {
+function analisarTooltipLinkComMouseover(link: HTMLAnchorElement):
+  | {
+      titulo: string;
+      texto?: string;
+    }
+  | Err {
   const match = link
     .getAttribute('onmouseover')!
     .match(/^return infraTooltipMostrar\('(.*)','(.+)'\);$/);
@@ -64,10 +65,7 @@ function analisarTooltipLinkComMouseover(link: HTMLAnchorElement): {
   return { titulo, texto: texto || undefined };
 }
 
-function analisarLinha(
-  linha: HTMLTableRowElement,
-  ordemOriginal: number,
-): Processo | Err {
+function analisarLinha(linha: HTMLTableRowElement, ordemOriginal: number): Processo | Err {
   const cells = linha.cells;
   if (!M.hasLength(cells, 4)) {
     return new Err(`Número inesperado de células: ${cells.length}.`);
@@ -116,27 +114,6 @@ function analisarLinha(
     anotacao,
     marcador,
   };
-}
-
-function analisarNumeroFormatado(numeroFormatado: string): number | Err {
-  const textoNumero = numeroFormatado.replace(/[.\-\/]/g, '');
-  let ano, ordinal, local;
-  if (textoNumero.length === 20) {
-    ano = Number(textoNumero.slice(9, 13));
-    ordinal = Number(textoNumero.slice(0, 7));
-    local = Number(textoNumero.slice(16, 20));
-  } else if (textoNumero.length === 13) {
-    ano = 2000 + Number(textoNumero.slice(0, 2));
-    ordinal = Number(textoNumero.slice(3, 12));
-    local = Number(textoNumero.slice(2, 3));
-  } else if (textoNumero.length === 10) {
-    ano = Number(textoNumero.slice(6, 10));
-    ordinal = Number(textoNumero.slice(0, 6));
-    local = 0;
-  } else {
-    return new Err(`Tipo de número desconhecido: ${numeroFormatado}.`);
-  }
-  return ano * 1000000000 + ordinal + local / 10000;
 }
 
 function analisarAnotacao(imgAnotacao: HTMLImageElement) {

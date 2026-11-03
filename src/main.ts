@@ -1,5 +1,6 @@
 import { Acao } from './Acao';
 import { analisarPagina } from './analisar';
+import { analisarPaginaDetalhada } from './analisarPaginaDetalhada';
 import { Err } from './Err';
 import { getSetBoolean, getSetOrdenacao, obterPreferencias } from './preferenciasUsuario';
 import { renderizarPagina } from './renderizar';
@@ -7,7 +8,12 @@ import { renderizarPagina } from './renderizar';
 export function main() {
   const params = new URL(document.location.href).searchParams;
   if (params.get('acao') === 'procedimento_controlar') {
-    if (document.querySelector<HTMLInputElement>('input#hdnTipoVisualizacao')?.value !== 'R') {
+    const tipoVisualizacao = document.querySelector<HTMLInputElement>(
+      'input#hdnTipoVisualizacao',
+    )?.value;
+    if (tipoVisualizacao === 'D') {
+      return analisarPaginaDetalhada();
+    } else if (tipoVisualizacao !== 'R') {
       return undefined;
     }
     const pagina = analisarPagina();
