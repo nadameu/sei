@@ -5,11 +5,8 @@ type Measured<
 > = number extends N
   ? Ts
   : N extends Result['length']
-  ? Ts & Record<
-    Exclude<keyof Result, keyof []>,
-    Ts extends ArrayLike<infer T> ? T : unknown
-  >
-  : Measured<Ts, N, [...Result, any]>;
+    ? Ts & Record<Exclude<keyof Result, keyof []>, Ts extends ArrayLike<infer T> ? T : unknown>
+    : Measured<Ts, N, [...Result, any]>;
 export function hasLength<Ts extends ArrayLike<unknown>, N extends number>(
   obj: Ts,
   length: N,

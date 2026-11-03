@@ -23,7 +23,7 @@ export const ordenarPorAnotacao: Compare<Processo> = altOrdering(
 );
 
 export const ordenarPorAnotacaoPrioritariosPrimeiro: Compare<Processo> = altOrdering(
-  compareUsing(x => (x.anotacao?.prioridade ?? false ? 'A' : 'B')),
+  compareUsing(x => ((x.anotacao?.prioridade ?? false) ? 'A' : 'B')),
   compareUsing(x => x.anotacao?.texto.toLocaleLowerCase() ?? 'zz'),
   ordenarPorOrdemPadrao,
 );
